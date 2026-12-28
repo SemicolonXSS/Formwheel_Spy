@@ -6,7 +6,7 @@ test('authenticated session UID and callable are reused; no local random ID or d
  const auth={setPersistence:async()=>persistence++,onAuthStateChanged:fn=>{queueMicrotask(()=>fn(null));return()=>{}},signInAnonymously:async()=>{signin++;return{user:{uid:'actual-auth-uid'}}}};
  const authMethod=()=>auth;authMethod.Auth={Persistence:{SESSION:'session'}};
  const appCheck=()=>({activate(){}});appCheck.ReCaptchaEnterpriseProvider=function(){};
- const context={firebase:{initializeApp(){},auth:authMethod,appCheck,app:()=>({functions:()=>({httpsCallable:()=>async data=>{submits.push(data);return{data:{ok:true}}}})})},document:{querySelector:()=>({content:'key'})},location:{search:''},console,URLSearchParams};
+ const context={firebase:{initializeApp(){},auth:authMethod,appCheck,app:()=>({functions:()=>({httpsCallable:()=>async data=>{submits.push(data);return{data:{ok:true}}}})})},document:{querySelector:()=>({content:'key'}),getElementById:()=>null},location:{search:''},console,URLSearchParams};
  vm.createContext(context);vm.runInContext(source,context);
  assert.equal(await context.getId(),'actual-auth-uid');assert.equal(await context.getId(),'actual-auth-uid');
  await context.request('join',{code:'ABC123'});assert.equal(signin,1);assert.equal(persistence,1);assert.equal(submits[0].code,'ABC123');

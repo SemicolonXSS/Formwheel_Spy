@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spy · Formwheel | 스파이 찾기 추리 게임</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<!-- Configure the public reCAPTCHA site key here only after a verified backend deployment. -->
+<meta name="spy-appcheck-site-key" content="">
+<link rel="stylesheet" href="./assets/styles.css">
+<link rel="stylesheet" href="https://semicolonxss.github.io/Formwheel/shared/formwheel-ui.css">
+<script defer src="https://semicolonxss.github.io/Formwheel/shared/formwheel-ui.js"></script>
+<meta property="og:title" content="Spy · Formwheel">
+<meta property="og:description" content="플레이어 중 스파이를 찾아내는 추리형 파티 게임.">
+<meta property="og:image" content="https://semicolonxss.github.io/Formwheel/og-image.png">
+<link rel="stylesheet" href="assets/formwheel-brand.css?v=20261008-hub-logo">
+<link rel="icon" type="image/svg+xml" href="https://semicolonxss.github.io/Formwheel/assets/formwheel-favicon.svg">
+<meta name="twitter:image" content="https://semicolonxss.github.io/Formwheel/og-image.png">
+<script type="module" src="https://semicolonxss.github.io/Formwheel/shared/direct-visitor.js?v=20261028"></script>
+
+<meta name="description" content="플레이어 중 스파이를 찾아내는 추리형 파티 게임.">
+<meta name="robots" content="noindex"><link rel="canonical" href="https://semicolonxss.github.io/Formwheel_Spy/">
+<meta property="og:url" content="https://semicolonxss.github.io/Formwheel_Spy/">
+</head>
+<body><div role="note" style="position:relative;z-index:1;box-sizing:border-box;max-width:58rem;margin:12px auto;padding:10px 13px;border:1px solid #e3bc72;border-radius:10px;background:#fff7e9;color:#624414;font:14px/1.55 system-ui"><strong>온라인 친선 연결 검증용</strong><div>기존 게임 규칙 그대로 · 방장이 역할을 자동 배정하며 플레이에도 참가합니다. 방장 브라우저를 신뢰하는 친선전입니다.</div></div>
+<header class="top"><a class="logo fw-hub-logo" aria-label="FormWheel 메인으로 이동" href="https://semicolonxss.github.io/Formwheel/"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a></header>
+<main class="wrap">
+<section id="home">
+ <style>#localSpy [hidden]{display:none!important}#localVote{display:grid;gap:8px}#localSpy button:disabled{opacity:.65;cursor:not-allowed}</style><section class="card" id="localSpy"><h2>한 기기 파티 모드</h2><p>3~10명이 기기를 돌려 보며 비밀 역할을 확인하고, 토론·비밀 투표·Spy 추측까지 진행합니다. 서버 연결 없이 이용할 수 있어요.</p><label for="localNames">참가자 이름 (한 줄에 한 명)</label><textarea id="localNames" rows="4" placeholder="참가자 1&#10;참가자 2&#10;참가자 3"></textarea><label for="localDifficulty">토론 시간</label><select id="localDifficulty"><option value="easy">쉬움 · 3분</option><option value="normal" selected>보통 · 2분</option><option value="hard">어려움 · 90초</option></select><button class="btn" id="localStart">역할 배정</button><p id="localStatus" role="status"></p><div id="localRound" hidden><h3 id="localTurn"></h3><p id="localRole" hidden></p><button class="btn" id="localReveal">내 역할 보기</button><button class="btn secondary" id="localNext" hidden>가리고 다음 사람</button><div id="localDiscussion" hidden><p id="localTimer" class="timer" aria-label="남은 토론 시간"></p><button class="btn" id="localVoteStart">투표 시작</button></div><button class="btn" id="localVoteReveal" hidden>내 투표지 보기</button><div id="localVote" hidden></div><div id="localGuessPanel" hidden><label for="localGuess">제시어 추측</label><input id="localGuess" maxlength="50" autocomplete="off"><button class="btn" id="localGuessSubmit">제출</button><button class="btn secondary" id="localGuessForfeit">포기</button></div><p id="localResult" role="status" hidden></p><button class="btn" id="localReplay" hidden>다시 하기</button><button class="btn secondary" id="localReset">종료</button></div></section>
+<script src="./assets/local-party.js?v=20261228-offline-party"></script><div class="card" role="status" id="spyOnlineAvailability">온라인 연결 준비 중...</div><div class="card hero"><div class="spyicon">🕵️</div><h1>FormWheel Spy</h1><div class="sub">한 명의 Spy를 찾아내는 질문 추리 게임</div></div>
+ <div class="card">
+  <h2>게임 만들기</h2><p>방을 만들고 친구들에게 링크 또는 코드를 공유하세요.</p>
+  <label>내 닉네임</label><input id="hostName" maxlength="12" placeholder="예: 민수">
+  <div class="grid" style="margin-top:12px"><div><label>난이도</label><select id="difficulty"><option value="easy">쉬움 · 4질문 · 3분</option><option value="normal" selected>보통 · 3질문 · 2분</option><option value="hard">어려움 · 2질문 · 90초</option></select></div><div><label>장소 범위</label><select id="category"><option value="all">전체</option><option value="daily">일상</option><option value="food">음식·쇼핑</option><option value="transport">교통</option><option value="culture">문화·스포츠</option><option value="nature">자연</option><option value="special">공공·특수</option><option value="chaos">혼돈</option></select></div></div>
+  <div style="margin-top:12px"><label>게임 모드</label><select id="gameMode"><option value="remote" selected>🌐 원격 모드 · 질문 기능 사용</option><option value="offline">👥 오프라인 모드 · 질문 기능 없음</option></select></div>
+  <button class="btn" id="spyOnlineCreate" disabled onclick="createRoom()">방 만들기</button>
+ </div>
+ <div class="card"><h2>게임 참가</h2><label>닉네임</label><input id="joinName" maxlength="12" placeholder="예: 지수"><label style="margin-top:12px">방 코드</label><input id="roomInput" maxlength="6" placeholder="6자리 코드"><button class="btn secondary" id="spyOnlineJoin" disabled onclick="joinRoom()">참가하기</button></div>
+ <div class="card"><div class="small">※ 원격 및 오프라인 질문 모드는 기존과 같습니다. 방장이 화면을 닫으면 진행이 멈출 수 있습니다. 방장 브라우저는 모든 역할을 처리하므로 친선용이며 경쟁 순위에는 반영되지 않습니다. 한 기기 파티 모드는 독립적으로 이용할 수 있습니다.</div></div>
+</section>
+
+<section id="lobby" class="hidden"><div class="card">
+ <span class="back" onclick="leaveRoom()">← 나가기</span><h2>게임 대기실</h2><p>아래 주소를 공유하면 바로 입장할 수 있어요.</p>
+ <div id="roomCode" class="code">------</div><button class="btn secondary" onclick="copyRoomLink()">게임 링크 복사</button><div id="connStatus" class="status">Firebase 연결 준비 중...</div>
+ <h2 style="margin-top:22px">참가자 <span id="count">0</span>명</h2><div id="players" class="players"></div>
+ <div id="settingsView" class="small" style="margin-top:14px"></div>
+ <div id="hostControls" class="hidden"><button class="btn" onclick="startGame()">게임 시작</button><p class="small">최소 3명부터 시작할 수 있어요.</p></div>
+ <div id="guestWait" class="status hidden">호스트가 게임을 시작할 때까지 기다려주세요.</div>
+</div></section>
+
+<section id="game" class="hidden"><div class="card"><button class="btn secondary" onclick="leaveRoom()">← 방 나가기</button><p id="gameConnStatus" role="status"></p></div>
+ <div class="card"><div class="small" id="roundLabel">ROUND 1</div><h2 id="gameTitle">당신의 역할</h2><div id="roleBox" class="role"></div><div id="gameNotice" class="notice hidden"></div></div>
+ <div id="questionCard" class="card">
+  <h2>질문 시간</h2><div class="timer" id="timer">--:--</div><div class="roundbox" id="questionModeBox">남은 질문: <b id="questionLeft">-</b>회 · 원격 모드에서는 질문하고 답변을 기록하세요.</div>
+  <div class="two" style="margin-top:12px"><div><label>질문할 사람</label><select id="questionTarget"></select></div><div><label>질문 내용</label><input id="questionText" maxlength="100" placeholder="예: 여기에 밤에도 와?"></div></div>
+  <button class="btn" onclick="submitQuestion()">질문 기록</button>
+  <div style="margin-top:15px"><label>질문 기록</label><div id="questionLog" class="log"></div></div>
+ </div>
+ <div id="offlineCard" class="card hidden"><h2>👥 오프라인 질문 시간</h2><div class="timer" id="offlineTimer">--:--</div><div class="roundbox">질문 기능은 꺼져 있습니다. 같은 장소에서 직접 질문하고 대화하세요.<br><b>시간이 끝나면 자동으로 투표 단계로 넘어갑니다.</b></div></div>
+ <div id="answerCard" class="card hidden"><h2>답변하기</h2><div id="answerPrompt"></div><textarea id="answerText" maxlength="150" placeholder="질문에 답하세요"></textarea><button class="btn" onclick="submitAnswer()">답변 제출</button></div>
+ <div id="voteCard" class="card hidden"><h2>Spy 의심 투표</h2><p>가장 의심스러운 사람 한 명을 선택하세요. 모든 참가자가 투표하면 판정합니다.</p><div id="voteGrid" class="votegrid"></div><button id="voteBtn" class="btn" onclick="submitVote()" disabled>투표하기</button><div id="voteStatus" class="notice hidden"></div></div>
+ <div id="spyGuessCard" class="card hidden"><h2>🎯 Spy 마지막 기회</h2><p>당신이 Spy라면, 검거되었어도 제시어를 맞히면 역전승할 수 있습니다.</p><input id="spyGuess" placeholder="제시어를 입력하세요"><button class="btn" onclick="submitSpyGuess()">제시어 추측</button></div>
+ <div id="hostGameControls" class="card hidden"><h2>호스트 진행</h2><button id="startVoteControl" class="btn" onclick="showVoting()">투표 시작</button><button id="forfeitControl" class="btn secondary" onclick="endAsSpyWin()" hidden>추측 종료</button></div>
+ <div id="resultCard" class="card hidden"><h2>결과</h2><div id="result"></div><button id="replayControl" class="btn" onclick="newRound()">다시 하기</button></div>
+</section>
+</main>
+
+<script src="./assets/casual-core.js?v=20261228"></script>
+<script src="./assets/casual-relay.js?v=20261228"></script>
+<script src="./assets/casual-app.js?v=20261228"></script>
+<script type="module" src="https://semicolonxss.github.io/Formwheel/assets/live-presence.js?v=20261017-duration"></script>
+<script>
+/* Secol Random 8: optional quality-of-life tools */
+document.addEventListener("DOMContentLoaded",()=>{
+ const $=id=>document.getElementById(id);
+ const safeStore=(key,val)=>{try{localStorage.setItem(key,val)}catch{}};
+ const nameKey="fw_spy_recent_name_v1";
+ let saved="";try{saved=localStorage.getItem(nameKey)||""}catch{}
+ for(const id of ["hostName","joinName"]){const el=$(id);if(!el)continue;if(!el.value)el.value=saved;el.addEventListener("change",()=>{const v=el.value.trim().slice(0,12);safeStore(nameKey,v);const other=$(id==="hostName"?"joinName":"hostName");if(other&&!other.value)other.value=v;});}
+ const panel=document.createElement("div");panel.className="card";panel.style.marginTop="12px";
+ panel.innerHTML='<h3>🎲 질문 아이디어 뽑기</h3><p id="fwSpyPrompt" role="status">질문이 생각나지 않을 때 눌러보세요!</p><button type="button" class="btn secondary" id="fwSpyPromptBtn">🎯 랜덤 질문</button> <button type="button" class="btn secondary" id="fwSpyFillBtn">✍️ 질문창에 넣기</button>';
+ const questionCard=$("questionCard");if(questionCard)questionCard.appendChild(panel);
+ const prompts=["여기에 자주 오는 편이야?","이곳은 실내일까, 야외일까?","여기에 오면 가장 먼저 뭐 해?","밤에도 사람들이 많아?","친구와 함께 오기 좋아?","여기서 가장 필요한 물건은 뭐야?","이곳에서 가장 흔히 듣는 소리는?","여기는 계절에 따라 달라져?"];
+ let current=prompts[0],previous=-1;
+ $("fwSpyPromptBtn").onclick=()=>{let i=Math.floor(Math.random()*prompts.length);if(i===previous)i=(i+1)%prompts.length;previous=i;current=prompts[i];$("fwSpyPrompt").textContent=current;};
+ $("fwSpyFillBtn").onclick=()=>{if($("questionText")){$("questionText").value=current;$("questionText").focus();}};
+ if($("questionText"))$("questionText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const b=questionCard?.querySelector('button[onclick="submitQuestion()"]');if(b&&!b.disabled)b.click();}});
+});
+</script>
+<script>
+/* Secol Random 10 */
+document.addEventListener("DOMContentLoaded",()=>{const el=document.createElement("div");el.className="card";el.innerHTML='<h3>🎉 10탄 파티 도우미</h3><button id="sr10SpyRule">📖 3줄 규칙</button> <button id="sr10SpyQuestion">🎲 토론 질문</button> <button id="sr10SpyCountdown">⏳ 10초 준비</button><p id="sr10SpyStatus" role="status"></p>';document.getElementById("home")?.append(el);const out=document.getElementById("sr10SpyStatus"),pick=a=>a[Math.floor(Math.random()*a.length)];document.getElementById("sr10SpyRule").onclick=()=>out.textContent="① 시민은 같은 제시어를 알아요. ② Spy는 모르는 상태에서 대답해요. ③ 서로 대화하고 Spy를 투표로 찾아요.";document.getElementById("sr10SpyQuestion").onclick=()=>out.textContent=pick(["거기에서 가장 인기 있는 건?","혼자 가도 괜찮을까?","가장 기억에 남을 장면은?","언제 방문하면 좋을까?"]);let t;document.getElementById("sr10SpyCountdown").onclick=()=>{clearInterval(t);let n=10;out.textContent="준비 "+n; t=setInterval(()=>{n--;out.textContent=n?"준비 "+n:"시작!";if(!n)clearInterval(t)},1000)};});
+</script>
+
+<style>#seran-kit{max-width:820px;margin:20px auto;padding:0 16px;font:14px/1.6 system-ui;color:#27334a}#seran-kit details{background:#f8f9ff;border:1px solid #d7ddec;border-radius:14px;padding:14px}#seran-kit summary{cursor:pointer;font-weight:800}#seran-kit button{margin:4px;padding:9px;border:1px solid #b5c0dc;background:white;color:#263145;border-radius:9px;cursor:pointer}#seran-kit button:focus-visible,#seran-kit summary:focus-visible{outline:3px solid #596dca}</style>
+<aside id="seran-kit"><details id="seran-details"><summary>💡 Spy 빠른 도움말 · 공유</summary><p id="seran-tip">스파이는 제시어를 모르니 질문과 답에서 단서를 찾으세요.</p><button type="button" id="seran-next">🎲 다음 팁</button><button type="button" id="seran-copy">🔗 주소 복사</button><p id="seran-status" role="status" aria-live="polite"></p><small>? 키로 도움말 전환, Esc로 닫기</small></details></aside>
+<script>(()=>{const tips=["스파이는 제시어를 모르니 질문과 답에서 단서를 찾으세요.","제시어를 직접 말하면 추리가 쉬워지니 주의하세요.","투표하기 전 참가자의 발언을 다시 비교하세요."],root=document.getElementById('seran-kit'),panel=root.querySelector('details'),msg=root.querySelector('#seran-status');let i=0;root.querySelector('#seran-next').onclick=()=>{i=(i+1)%tips.length;root.querySelector('#seran-tip').textContent=tips[i];msg.textContent='팁 '+(i+1)+' / '+tips.length};root.querySelector('#seran-copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);msg.textContent='주소 복사 완료!'}catch{msg.textContent='주소창에서 직접 복사해 주세요.'}};document.addEventListener('keydown',e=>{if(e.target?.closest('input,textarea,select,[contenteditable]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='?')panel.open=!panel.open;else if(e.key==='Escape')panel.open=false})})();</script>
+
+<style id="secol-navigation-style">#secol-scroll-top{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9000;padding:11px 15px;border:2px solid currentColor;border-radius:999px;background:#fff;color:#202638;font:700 14px system-ui;box-shadow:0 3px 14px #0002;cursor:pointer}#secol-scroll-top[hidden]{display:none!important}#secol-scroll-top:focus-visible{outline:3px solid #ff8c28;outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}</style>
+<button type="button" id="secol-scroll-top" hidden aria-label="페이지 맨 위로 이동">↑ 맨 위로</button>
+<script>(function(){const b=document.getElementById('secol-scroll-top');if(!b)return;let pending=false;function refresh(){pending=false;b.hidden=window.scrollY<420}addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(refresh)}},{passive:true});b.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));refresh()})();</script>
+
+<script defer src="https://semicolonxss.github.io/Formwheel/shared/share-card-v2.js?v=20261123"></script>
+<script id="fw-winter-gift-2026">(()=>{'use strict';const now=Date.now(),end=Date.parse('2026-12-28T00:00:00+09:00');if(now<Date.parse('2026-12-24T00:00:00+09:00')||now>=end)return;const gift=document.createElement('a');gift.href='https://semicolonxss.github.io/Formwheel/?winterGift=Spy';gift.textContent='🎁';gift.setAttribute('aria-label','겨울 축제 선물 수집');gift.style.cssText='display:inline-block;font-size:22px;margin:14px;padding:8px;text-decoration:none';document.body.append(gift);setTimeout(()=>{gift.remove();},end-now)})();</script>
+</body>
+</html>
+
+
