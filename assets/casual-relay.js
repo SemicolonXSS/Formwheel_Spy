@@ -21,18 +21,18 @@ function process(rootState,uid,req,now){
  delete room.inbox[uid];room.acks[uid]={id:req.id,ok:!error,...(error?{error}:{})};
  return room;
 }
-function create(db,uid,{clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),timeout=12000}={}){
- let hostRef=null,hostListener=null,working=false,again=false;
+function create(db,uid,{clock=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms)),timeout=25000}={}){
+ let hostRef=null,hostListener=null,working=false,again=false,latestInbox={};
  const ref=code=>{if(!codePattern.test(code||''))throw Error('올바른 6자리 방 코드를 입력해 주세요.');return db.ref('spyCasualV3/'+code);};
- const stop=()=>{if(hostRef&&hostListener)hostRef.child('inbox').off('value',hostListener);hostRef=null;hostListener=null;};
+ const stop=()=>{if(hostRef&&hostListener)hostRef.off('value',hostListener);hostRef=null;hostListener=null;latestInbox={};};
  async function drain(){
   if(working){again=true;return;}working=true;
-  try{do{again=false;const current=hostRef;if(!current)break;const snapshot=await current.get();for(const [who,req] of Object.entries(snapshot.val()?.inbox||{})){
+  try{do{again=false;const current=hostRef;if(!current)break;for(const [who,req] of Object.entries(latestInbox)){
     if(current!==hostRef)break;
     await current.transaction(value=>process(value,who,req,clock()),undefined,false);
   }}while(again&&hostRef);}catch(error){console.warn('Spy host relay paused',error.message);}finally{working=false;}
  }
- function host(code){const r=ref(code);if(hostRef?.key===r.key)return;stop();hostRef=r;hostListener=()=>{void drain()};r.child('inbox').on('value',hostListener,()=>stop());}
+ function host(code){const r=ref(code);if(hostRef?.key===r.key)return;stop();hostRef=r;hostListener=snap=>{latestInbox=snap.val()?.inbox||{};void drain()};r.on('value',hostListener,()=>stop());}
  async function view(code){const room=(await ref(code).child('views/'+uid).get()).val();if(!room)throw Error('방이 종료되었거나 참가하지 않았습니다.');if(room.hostId===uid)host(code);return{code,room};}
  async function request(action,input={}){
   if(action==='create'){

@@ -1,6 +1,8 @@
 const MAIN_URL="https://semicolonxss.github.io/Formwheel/";
 const firebaseConfig={apiKey:"AIzaSyBreTSe1m0-xlbF4aupnU5isRZCihR25IE",authDomain:"formwheel.firebaseapp.com",databaseURL:"https://formwheel-default-rtdb.firebaseio.com",projectId:"formwheel",storageBucket:"formwheel.firebasestorage.app",messagingSenderId:"431583088241",appId:"1:431583088241:web:74e0e34ea1e3e1170c55d0"};
-if(typeof firebase!=='undefined')firebase.initializeApp(firebaseConfig);
+// Separate auth session: shared Hub presence and visitor scripts use the default app.
+let spyApp=null;
+if(typeof firebase!=='undefined'){if(!firebase.apps.some(a=>a.name==='[DEFAULT]'))firebase.initializeApp(firebaseConfig);spyApp=firebase.initializeApp(firebaseConfig,'spy-casual-v3');}
 const CONFIG={easy:{questions:4,time:180},normal:{questions:3,time:120},hard:{questions:2,time:90}};
 let roomCode="",myId="",myName="",isHost=false,roomData=null,localRole="",localSecret="",selectedVote="",timerHandle=null,joined=false;
 const getParam=()=>{let s=location.search;if(s.startsWith("?="))return s.slice(2,8).toUpperCase();return new URLSearchParams(s).get("code")?.toUpperCase()||""};
@@ -11,10 +13,10 @@ function setStatus(t){document.getElementById("connStatus").textContent=t;const 
 let authPromise,relay,serverOffset=0,pollTimer,pollBusy=false,actionBusy=false,generation=0;
 async function getId(){
  if(!authPromise)authPromise=(async()=>{
- await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
- const credential=await new Promise((resolve,reject)=>{let off=firebase.auth().onAuthStateChanged(user=>{off();resolve(user)},reject)});
- myId=(credential|| (await firebase.auth().signInAnonymously()).user).uid;
- const db=firebase.database();db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val())||0});
+ await spyApp.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+ const credential=await new Promise((resolve,reject)=>{let off=spyApp.auth().onAuthStateChanged(user=>{off();resolve(user)},reject)});
+ myId=(credential|| (await spyApp.auth().signInAnonymously()).user).uid;
+ const db=spyApp.database();db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val())||0});
  relay=SpyCasual.create(db,myId,{clock:()=>Date.now()+serverOffset});
  return myId;
  })().catch(e=>{authPromise=null;throw e});
@@ -32,7 +34,7 @@ function accept(data){
  if(data.code!==roomCode||data.room.round!==roomData?.round||!data.room.players?.[selectedVote])selectedVote='';
  roomCode=data.code;roomData=data.room;myName=roomData.players[myId]?.name||'';
  isHost=roomData.hostId===myId;joined=true;
- history.replaceState({},'', '?='+roomCode);renderPlayers();updateSettings();applyRoomState();setStatus('친선 방 연결됨');
+ const source=new URLSearchParams(location.search).get('utm_source');history.replaceState({},'', '?='+roomCode+(source?'&utm_source='+encodeURIComponent(source):''));renderPlayers();updateSettings();applyRoomState();setStatus('친선 방 연결됨');
 }
 async function perform(action,extra={}){
  if(actionBusy)return false;actionBusy=true;++generation;
@@ -116,7 +118,7 @@ async function leaveRoom(){
  ++generation;relay?.stop();clearInterval(pollTimer);clearInterval(timerHandle);roomData=null;joined=false;selectedVote='';show('home');history.replaceState({},'',location.pathname);
 }
 async function boot(){
- const configured=typeof firebase!=='undefined'&&typeof SpyCasual!=='undefined';
+ const configured=!!spyApp&&typeof SpyCasual!=='undefined';
  for(const id of ['spyOnlineCreate','spyOnlineJoin']){const button=document.getElementById(id);if(button)button.disabled=!configured;}
  if(configured){const notice=document.getElementById('spyOnlineAvailability');if(notice)notice.textContent='친선 온라인 방 · 방장 화면이 열린 상태에서 진행해 주세요.';}
  const code=getParam();if(!code)return;
