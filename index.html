@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <!-- Configure the public reCAPTCHA site key here only after a verified backend deployment. -->
 <meta name="spy-appcheck-site-key" content="">
 <link rel="stylesheet" href="./assets/styles.css">
@@ -25,12 +25,12 @@
 <link rel="canonical" href="https://semicolonxss.github.io/Formwheel_Spy/">
 <meta property="og:url" content="https://semicolonxss.github.io/Formwheel_Spy/">
 </head>
-<body><div role="note" style="position:relative;z-index:1;box-sizing:border-box;max-width:58rem;margin:12px auto;padding:10px 13px;border:1px solid #e3bc72;border-radius:10px;background:#fff7e9;color:#624414;font:14px/1.55 system-ui"><strong>🚧 온라인 스파이 게임 공사 중</strong><div>방을 만들거나 참가할 수 없어요.</div></div>
+<body>
 <header class="top"><a class="logo fw-hub-logo" aria-label="FormWheel 메인으로 이동" href="https://semicolonxss.github.io/Formwheel/"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a></header>
 <main class="wrap">
 <section id="home">
  <style>#localSpy [hidden]{display:none!important}#localVote{display:grid;gap:8px}#localSpy button:disabled{opacity:.65;cursor:not-allowed}</style><section class="card" id="localSpy"><h2>한 기기 파티 모드</h2><p>3~10명이 기기를 돌려 보며 비밀 역할을 확인하고, 토론·비밀 투표·Spy 추측까지 진행합니다. 서버 연결 없이 이용할 수 있어요.</p><label for="localNames">참가자 이름 (한 줄에 한 명)</label><textarea id="localNames" rows="4" placeholder="참가자 1&#10;참가자 2&#10;참가자 3"></textarea><label for="localDifficulty">토론 시간</label><select id="localDifficulty"><option value="easy">쉬움 · 3분</option><option value="normal" selected>보통 · 2분</option><option value="hard">어려움 · 90초</option></select><button class="btn" id="localStart">역할 배정</button><p id="localStatus" role="status"></p><div id="localRound" hidden><h3 id="localTurn"></h3><p id="localRole" hidden></p><button class="btn" id="localReveal">내 역할 보기</button><button class="btn secondary" id="localNext" hidden>가리고 다음 사람</button><div id="localDiscussion" hidden><p id="localTimer" class="timer" aria-label="남은 토론 시간"></p><button class="btn" id="localVoteStart">투표 시작</button></div><button class="btn" id="localVoteReveal" hidden>내 투표지 보기</button><div id="localVote" hidden></div><div id="localGuessPanel" hidden><label for="localGuess">제시어 추측</label><input id="localGuess" maxlength="50" autocomplete="off"><button class="btn" id="localGuessSubmit">제출</button><button class="btn secondary" id="localGuessForfeit">포기</button></div><p id="localResult" role="status" hidden></p><button class="btn" id="localReplay" hidden>다시 하기</button><button class="btn secondary" id="localReset">종료</button></div></section>
-<script src="./assets/local-party.js?v=20261228-offline-party"></script><div class="card" role="status" id="spyOnlineAvailability">온라인 모드는 보안 서버가 준비될 때까지 연결되지 않습니다. 한 기기 파티 모드는 위에서 이용하세요.</div><div class="card hero"><div class="spyicon">🕵️</div><h1>FormWheel Spy</h1><div class="sub">한 명의 Spy를 찾아내는 질문 추리 게임</div></div>
+<script src="./assets/local-party.js?v=20261228-offline-party"></script><div class="card" role="status" id="spyOnlineAvailability">온라인 연결 준비 중...</div><div class="card hero"><div class="spyicon">🕵️</div><h1>FormWheel Spy</h1><div class="sub">한 명의 Spy를 찾아내는 질문 추리 게임</div></div>
  <div class="card">
   <h2>게임 만들기</h2><p>방을 만들고 친구들에게 링크 또는 코드를 공유하세요.</p>
   <label>내 닉네임</label><input id="hostName" maxlength="12" placeholder="예: 민수">
@@ -39,7 +39,7 @@
   <button class="btn" id="spyOnlineCreate" disabled onclick="createRoom()">방 만들기</button>
  </div>
  <div class="card"><h2>게임 참가</h2><label>닉네임</label><input id="joinName" maxlength="12" placeholder="예: 지수"><label style="margin-top:12px">방 코드</label><input id="roomInput" maxlength="6" placeholder="6자리 코드"><button class="btn secondary" id="spyOnlineJoin" disabled onclick="joinRoom()">참가하기</button></div>
- <div class="card"><div class="small">※ 온라인 모드는 비밀 역할·투표를 보호하는 별도 보안 서버 배포 후 이용 가능합니다. 한 기기 모드의 역할과 투표는 기기 메모리에만 남고 새로고침하면 종료됩니다.</div></div>
+ <div class="card"><div class="small">※ 원격 및 오프라인 질문 모드는 기존과 같습니다. 방장이 화면을 닫으면 진행이 멈출 수 있습니다. 방장 브라우저는 모든 역할을 처리하므로 친선용이며 경쟁 순위에는 반영되지 않습니다. 한 기기 파티 모드는 독립적으로 이용할 수 있습니다.</div></div>
 </section>
 
 <section id="lobby" class="hidden"><div class="card">
@@ -51,7 +51,7 @@
  <div id="guestWait" class="status hidden">호스트가 게임을 시작할 때까지 기다려주세요.</div>
 </div></section>
 
-<section id="game" class="hidden">
+<section id="game" class="hidden"><div class="card"><button class="btn secondary" onclick="leaveRoom()">← 방 나가기</button><p id="gameConnStatus" role="status"></p></div>
  <div class="card"><div class="small" id="roundLabel">ROUND 1</div><h2 id="gameTitle">당신의 역할</h2><div id="roleBox" class="role"></div><div id="gameNotice" class="notice hidden"></div></div>
  <div id="questionCard" class="card">
   <h2>질문 시간</h2><div class="timer" id="timer">--:--</div><div class="roundbox" id="questionModeBox">남은 질문: <b id="questionLeft">-</b>회 · 원격 모드에서는 질문하고 답변을 기록하세요.</div>
@@ -63,12 +63,14 @@
  <div id="answerCard" class="card hidden"><h2>답변하기</h2><div id="answerPrompt"></div><textarea id="answerText" maxlength="150" placeholder="질문에 답하세요"></textarea><button class="btn" onclick="submitAnswer()">답변 제출</button></div>
  <div id="voteCard" class="card hidden"><h2>Spy 의심 투표</h2><p>가장 의심스러운 사람 한 명을 선택하세요. 모든 참가자가 투표하면 판정합니다.</p><div id="voteGrid" class="votegrid"></div><button id="voteBtn" class="btn" onclick="submitVote()" disabled>투표하기</button><div id="voteStatus" class="notice hidden"></div></div>
  <div id="spyGuessCard" class="card hidden"><h2>🎯 Spy 마지막 기회</h2><p>당신이 Spy라면, 검거되었어도 제시어를 맞히면 역전승할 수 있습니다.</p><input id="spyGuess" placeholder="제시어를 입력하세요"><button class="btn" onclick="submitSpyGuess()">제시어 추측</button></div>
- <div id="hostGameControls" class="card hidden"><h2>호스트 진행</h2><button class="btn" onclick="showVoting()">투표 시작</button></div>
- <div id="resultCard" class="card hidden"><h2>결과</h2><div id="result"></div><button class="btn" onclick="newRound()">다시 하기</button></div>
+ <div id="hostGameControls" class="card hidden"><h2>호스트 진행</h2><button id="startVoteControl" class="btn" onclick="showVoting()">투표 시작</button><button id="forfeitControl" class="btn secondary" onclick="endAsSpyWin()" hidden>추측 종료</button></div>
+ <div id="resultCard" class="card hidden"><h2>결과</h2><div id="result"></div><button id="replayControl" class="btn" onclick="newRound()">다시 하기</button></div>
 </section>
 </main>
 
-<script src="./assets/app.js?v=20261228-offline-party"></script>
+<script src="./assets/casual-core.js?v=20261228"></script>
+<script src="./assets/casual-relay.js?v=20261228-relay2"></script>
+<script src="./assets/casual-app.js?v=20261228-relay2"></script>
 <script type="module" src="https://semicolonxss.github.io/Formwheel/assets/live-presence.js?v=20261017-duration"></script>
 <script>
 /* Secol Random 8: optional quality-of-life tools */
