@@ -24,6 +24,20 @@
 <meta name="description" content="플레이어 중 스파이를 찾아내는 추리형 파티 게임.">
 <link rel="canonical" href="https://semicolonxss.github.io/Formwheel_Spy/">
 <meta property="og:url" content="https://semicolonxss.github.io/Formwheel_Spy/">
+
+<style id="fw-studio-redesign-20261228">
+/* Formwheel interface refresh: visual only. Game data and control bindings unchanged. */
+:root{color-scheme:light;--fw-page-bg:#f0eef5;--fw-surface:#fdfbff;--fw-sub:#eee9f5;--fw-ink:#241f35;--fw-muted:#63596f;--fw-border:#d5cbe2;--fw-accent:#68469e;--fw-on-accent:#fff;--fw-soft:#eae1fa;--fw-focus:#68469e;--fw-radius:14px}
+*{box-sizing:border-box}html,body{min-height:100%;background-color:var(--fw-page-bg);color:var(--fw-ink)}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;line-height:1.5;background-image:radial-gradient(ellipse at 12% 0%,#eee9f5 0%,transparent 52%),radial-gradient(ellipse at 96% 26%,#eae1fa 0%,transparent 44%);background-attachment:fixed}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.18;overflow-wrap:anywhere}h2{font-size:clamp(1.15rem,3vw,1.45rem)}a:not(.fw-hub-logo){text-underline-offset:3px}label{overflow-wrap:anywhere}input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]),select,textarea{color:var(--fw-ink);background:var(--fw-page-bg);border:1px solid var(--fw-border);border-radius:12px;max-width:100%;min-width:0}input::placeholder,textarea::placeholder{color:var(--fw-muted);opacity:1}
+.card{background:var(--fw-surface);color:var(--fw-ink);border:1px solid var(--fw-border);border-radius:22px;box-shadow:0 8px 30px #2a37400d;min-width:0}
+.player,.code,.roundbox,.role.citizen,.winner,.status{background:var(--fw-sub);color:var(--fw-ink);border:1px solid var(--fw-border);min-width:0;overflow-wrap:anywhere}
+.btn:not(.secondary):not(.danger),.vote.selected{background:var(--fw-accent);color:var(--fw-on-accent);border:1px solid transparent;font-weight:800;border-radius:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.btn.secondary,.vote:not(.selected){background:var(--fw-soft);color:var(--fw-ink);border:1px solid var(--fw-border);border-radius:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+p,.sub,.small,label,.back{color:var(--fw-muted)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--fw-focus);outline-offset:3px}button:disabled{cursor:not-allowed}button,summary{touch-action:manipulation}button{font-weight:700}summary{cursor:pointer}button:disabled{transform:none}.fw-footer{color:var(--fw-muted)}.fw-footer button{color:inherit;background:transparent}button:not(:disabled):hover{filter:brightness(.96)}.fw-hub-logo{filter:none}
+@media(max-width:600px){body{background-attachment:scroll}input:not([type=range]):not([type=color]),select,textarea{font-size:16px}button{overflow-wrap:anywhere}.fw-footer{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none!important}button:hover{transform:none!important}}
+.top{height:auto;min-height:62px;background:var(--fw-surface);border-color:var(--fw-border)}.role.spy{background:#35294a;color:#fff}.role.spy p{color:#f4edff}.timer{font-variant-numeric:tabular-nums}.timer.warn{color:#b42318}.code{color:#5b3d85}.card#localSpy{border-top:4px solid var(--fw-accent)}.tag{background:var(--fw-soft);color:var(--fw-ink)}.wrap{width:100%;max-width:850px}.notice{color:#745500}.log{border-color:var(--fw-border)}.btn.danger{color:#b42318}
+</style>
 </head>
 <body>
 <header class="top"><a class="logo fw-hub-logo" aria-label="FormWheel 메인으로 이동" href="https://semicolonxss.github.io/Formwheel/"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a></header>
