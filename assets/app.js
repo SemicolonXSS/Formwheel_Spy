@@ -30,6 +30,9 @@ async function request(action,extra={}){
 function accept(data){
  if(!data?.room)return;
  if(joined&&data.code===roomCode&&JSON.stringify(data.room)===JSON.stringify(roomData)){setStatus('보안 서버 연결됨');return;}
+ // Never carry a vote selection into another room or round. A departed
+ // candidate must also disappear from the pending (not submitted) choice.
+ if(data.code!==roomCode||data.room.round!==roomData?.round||!data.room.players?.[selectedVote])selectedVote='';
  roomCode=data.code;roomData=data.room;myName=roomData.players[myId]?.name||'';
  isHost=roomData.hostId===myId;joined=true;
  history.replaceState({},'', '?='+roomCode);renderPlayers();updateSettings();applyRoomState();setStatus('보안 서버 연결됨');
@@ -90,7 +93,7 @@ function renderGame(){
  if(roomData.phase==="voting")buildVotes();if(roomData.phase==="guess"&&roomData.caughtPlayer)document.getElementById("gameNotice").textContent="Spy가 제시어를 맞힐 마지막 기회입니다.";if(roomData.phase==="result")showResult();
 }
 function renderTimer(){clearInterval(timerHandle);if(!roomData?.endsAt||roomData.phase!=="question"){document.getElementById("timer").textContent=roomData?.phase==="voting"?"투표 중":"--:--";let ot=document.getElementById("offlineTimer");if(ot)ot.textContent=roomData?.phase==="voting"?"투표 중":"--:--";return}const tick=()=>{let n=Math.max(0,Math.ceil((roomData.endsAt-Date.now())/1000));let txt=Math.floor(n/60)+":"+String(n%60).padStart(2,"0");document.getElementById("timer").textContent=txt;document.getElementById("timer").classList.toggle("warn",n<=15);let ot=document.getElementById("offlineTimer");if(ot){ot.textContent=txt;ot.classList.toggle("warn",n<=15)}if(n<=0){clearInterval(timerHandle);if(isHost&&roomData.phase==="question"&&!actionBusy)showVoting()}};tick();timerHandle=setInterval(tick,500)}
-function renderTargets(){let ps=Object.values(roomData.players||{}).filter(p=>p.id!==myId);document.getElementById("questionTarget").innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}
+function renderTargets(){let ps=Object.values(roomData.players||{}).filter(p=>p.id!==myId);const target=document.getElementById("questionTarget"),previous=target.value;target.innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(ps.some(p=>p.id===previous))target.value=previous;}
 function renderQuestionLog(){let qs=Object.values(roomData.questions||{});document.getElementById("questionLog").innerHTML=qs.length?qs.map(q=>`<div class="logitem"><b>${esc(q.askerName)}</b> → <b>${esc(q.targetName)}</b><br>${esc(q.text)}${q.answer?`<br>↳ ${esc(q.answer)}`:"<br><span class='small'>답변 대기 중</span>"}</div>`).join(""):"<div class='small'>아직 질문이 없어요.</div>";let limit=CONFIG[roomData.difficulty]?.questions||3;let used=qs.filter(q=>q.askerId===myId).length;document.getElementById("questionLeft").textContent=Math.max(0,limit-used);let pending=qs.filter(q=>q.targetId===myId&&!q.answer);document.getElementById("answerCard").classList.toggle("hidden",roomData.mode==="offline"||roomData.phase!=="question"||pending.length===0);if(pending.length){let q=pending[pending.length-1];document.getElementById("answerPrompt").innerHTML=`<b>${esc(q.askerName)}</b>님의 질문:<br><br>“${esc(q.text)}”`}}
 async function submitQuestion(){
  const text=document.getElementById('questionText').value.trim(),target=document.getElementById('questionTarget').value;
