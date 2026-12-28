@@ -1,6 +1,6 @@
 const MAIN_URL="https://semicolonxss.github.io/Formwheel/";
 const firebaseConfig={apiKey:"AIzaSyBreTSe1m0-xlbF4aupnU5isRZCihR25IE",authDomain:"formwheel.firebaseapp.com",databaseURL:"https://formwheel-default-rtdb.firebaseio.com",projectId:"formwheel",storageBucket:"formwheel.firebasestorage.app",messagingSenderId:"431583088241",appId:"1:431583088241:web:74e0e34ea1e3e1170c55d0"};
-firebase.initializeApp(firebaseConfig);
+if(typeof firebase!=='undefined')firebase.initializeApp(firebaseConfig);
 const CONFIG={easy:{questions:4,time:180},normal:{questions:3,time:120},hard:{questions:2,time:90}};
 let roomCode="",myId="",myName="",isHost=false,roomData=null,localRole="",localSecret="",selectedVote="",timerHandle=null,joined=false;
 const getParam=()=>{let s=location.search;if(s.startsWith("?="))return s.slice(2,8).toUpperCase();return new URLSearchParams(s).get("code")?.toUpperCase()||""};
@@ -119,6 +119,9 @@ async function leaveRoom(){
  ++generation;clearInterval(pollTimer);clearInterval(timerHandle);roomData=null;joined=false;selectedVote='';show('home');history.replaceState({},'',location.pathname);
 }
 async function boot(){
+ const configured=typeof firebase!=='undefined'&&!!document.querySelector('meta[name="spy-appcheck-site-key"]')?.content;
+ for(const id of ['spyOnlineCreate','spyOnlineJoin']){const button=document.getElementById(id);if(button)button.disabled=!configured;}
+ if(configured){const notice=document.getElementById('spyOnlineAvailability');if(notice)notice.textContent='온라인 보안 서버 연결을 확인할 수 있습니다.';}
  const code=getParam();if(!code)return;
  document.getElementById('roomInput').value=code;
  if(!document.querySelector('meta[name="spy-appcheck-site-key"]')?.content)return;
