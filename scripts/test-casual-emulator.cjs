@@ -33,4 +33,4 @@ try{
  await relays[i].request('guess',{code,round:1,guess:'틀림'});check('final result',(await a.request('view',{code})).room.result.type==='citizen');
  h.stop();const rehost=vmCtx.SpyCasual.create(dbs[0],ids[0],{timeout:6000});await rehost.request('view',{code});await rehost.request('start',{code,round:1});check('host reload and new round',(await b.request('view',{code})).room.round===2);await rehost.request('leave',{code,round:2});check('host closes room',!(await get(1,path+'/views/'+ids[1])).exists());rehost.stop();
  }finally{relays.forEach(x=>x.stop());await env.cleanup();}console.log('TOTAL',n);
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});
