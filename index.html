@@ -38,6 +38,29 @@ p,.sub,.small,label,.back{color:var(--fw-muted)}button:focus-visible,a:focus-vis
 @media(max-width:600px){body{background-attachment:scroll}input:not([type=range]):not([type=color]),select,textarea{font-size:16px}button{overflow-wrap:anywhere}.fw-footer{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none!important}button:hover{transform:none!important}}
 .top{height:auto;min-height:62px;background:var(--fw-surface);border-color:var(--fw-border)}.role.spy{background:#35294a;color:#fff}.role.spy p{color:#f4edff}.timer{font-variant-numeric:tabular-nums}.timer.warn{color:#b42318}.code{color:#5b3d85}.card#localSpy{border-top:4px solid var(--fw-accent)}.tag{background:var(--fw-soft);color:var(--fw-ink)}.wrap{width:100%;max-width:850px}.notice{color:#745500}.log{border-color:var(--fw-border)}.btn.danger{color:#b42318}
 </style>
+<style id="fw-grid-inspired-layout-20261229">
+/* GRID-inspired project-specific play hierarchy. Layout only; default palette, modes, mechanics and records preserved. */
+body:not([data-fw-global-theme]) .wrap{max-width:1050px}
+body:not([data-fw-global-theme]) #home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+body:not([data-fw-global-theme]) #home>.card{margin:0;min-width:0;padding:clamp(12px,2vw,22px)}
+body:not([data-fw-global-theme]) #home>:is(#localSpy,#spyOnlineAvailability,.hero,.card:last-child){grid-column:1/-1}
+body:not([data-fw-global-theme]) #localSpy{border-top:5px solid var(--fw-accent);position:relative}
+body:not([data-fw-global-theme]) #localSpy h2{font-size:clamp(23px,4vw,30px);margin:0 0 8px}
+body:not([data-fw-global-theme]) #localSpy label{font-weight:800;margin:8px 0 4px}
+body:not([data-fw-global-theme]) #localNames{min-height:100px}
+body:not([data-fw-global-theme]) #localStart{min-height:50px;width:100%;margin:11px 0 4px}
+body:not([data-fw-global-theme]) #localSpy #localRound{border:1px solid #a88bcf;border-radius:16px;background:var(--fw-sub);padding:clamp(12px,2vw,22px);margin-top:12px}
+body:not([data-fw-global-theme]) #localRound #localTurn{margin:0 0 12px;font-size:clamp(19px,4vw,25px)}
+body:not([data-fw-global-theme]) #localRole{font-size:clamp(20px,5vw,32px);font-weight:850;line-height:1.35;text-align:center;padding:21px 10px;border-radius:12px;background:#fff;color:#42286b;border:2px solid #a88bcf}
+body:not([data-fw-global-theme]) #localTimer{font-variant-numeric:tabular-nums;font-size:clamp(35px,8vw,58px);font-weight:900;line-height:1.1;text-align:center}
+body:not([data-fw-global-theme]) #localRound .btn{width:100%;margin:5px 0}
+body:not([data-fw-global-theme]) #localVote:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+body:not([data-fw-global-theme]) #home .hero{padding:13px 15px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+body:not([data-fw-global-theme]) #home .hero h1{font-size:clamp(24px,4vw,36px);margin:0}
+body:not([data-fw-global-theme]) #home .hero .spyicon{font-size:32px;margin:0}
+body:not([data-fw-global-theme]) #spyOnlineAvailability{border-left:4px solid var(--fw-accent);font-weight:700}
+@media(max-width:680px){body:not([data-fw-global-theme]) #home{grid-template-columns:1fr;gap:8px}body:not([data-fw-global-theme]) #home>.card{padding:11px}body:not([data-fw-global-theme]) .wrap{padding:10px}body:not([data-fw-global-theme]) #localRound{padding:11px}body:not([data-fw-global-theme]) #localRole{padding:18px 8px}}
+</style>
 </head>
 <body>
 <header class="top"><a class="logo fw-hub-logo" aria-label="FormWheel 메인으로 이동" href="https://semicolonxss.github.io/Formwheel/"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a></header>
