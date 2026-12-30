@@ -1,8 +1,26 @@
 const MAIN_URL="https://semicolonxss.github.io/Formwheel/";
 const firebaseConfig={apiKey:"AIzaSyBreTSe1m0-xlbF4aupnU5isRZCihR25IE",authDomain:"formwheel.firebaseapp.com",databaseURL:"https://formwheel-default-rtdb.firebaseio.com",projectId:"formwheel",storageBucket:"formwheel.firebasestorage.app",messagingSenderId:"431583088241",appId:"1:431583088241:web:74e0e34ea1e3e1170c55d0"};
-// Separate auth session: shared Hub presence and visitor scripts use the default app.
+// Direct Spy games keep their isolated SESSION auth. A FORM GROUP launch
+// uses its existing default Firebase identity so the group's host UID can
+// be checked against the native waiting room's owner.
+const groupParams=new URLSearchParams(location.search);
+const groupSide=groupParams.get('fwGroupSide'),groupGuest=groupParams.get('fwGroupGuest'),groupHost=groupParams.get('fwGroupHost');
+const groupLaunch=['host','guest'].includes(groupSide)&&(groupGuest==='code'||(/^[A-Za-z0-9_-]{1,128}$/.test(groupGuest||'')&&/^[A-Za-z0-9_-]{1,128}$/.test(groupHost||'')));
 let spyApp=null;
-if(typeof firebase!=='undefined'){if(!firebase.apps.some(a=>a.name==='[DEFAULT]'))firebase.initializeApp(firebaseConfig);spyApp=firebase.initializeApp(firebaseConfig,'spy-casual-v3');}
+if(typeof firebase!=='undefined'){
+ if(!firebase.apps.some(a=>a.name==='[DEFAULT]'))firebase.initializeApp(firebaseConfig);
+ spyApp=groupLaunch?firebase.app():(firebase.apps.find(a=>a.name==='spy-casual-v3')||firebase.initializeApp(firebaseConfig,'spy-casual-v3'));
+}
+function roomHistory(code=''){
+ const previous=new URLSearchParams(location.search),next=new URLSearchParams();
+ if(code)next.set('',code);
+ if(groupLaunch)for(const key of ['fwGroupGuest','fwGroupHost','fwGroupSide','fwGroupAuto','fwGroupStart','fwGroupRoom']){
+  if(previous.has(key))next.set(key,previous.get(key));
+ }
+ const source=previous.get('utm_source');
+ if(source&&(code||groupLaunch))next.set('utm_source',source);
+ const query=next.toString();history.replaceState({},'',location.pathname+(query?'?'+query:''));
+}
 const CONFIG={easy:{questions:4,time:180},normal:{questions:3,time:120},hard:{questions:2,time:90}};
 let roomCode="",myId="",myName="",isHost=false,roomData=null,localRole="",localSecret="",selectedVote="",timerHandle=null,joined=false;
 const getParam=()=>{let s=location.search;if(s.startsWith("?="))return s.slice(2,8).toUpperCase();return new URLSearchParams(s).get("code")?.toUpperCase()||""};
@@ -13,9 +31,10 @@ function setStatus(t){document.getElementById("connStatus").textContent=t;const 
 let authPromise,relay,serverOffset=0,pollTimer,pollBusy=false,actionBusy=false,generation=0;
 async function getId(){
  if(!authPromise)authPromise=(async()=>{
- await spyApp.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+ if(!groupLaunch)await spyApp.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
  const credential=await new Promise((resolve,reject)=>{let off=spyApp.auth().onAuthStateChanged(user=>{off();resolve(user)},reject)});
- myId=(credential|| (await spyApp.auth().signInAnonymously()).user).uid;
+ if(groupLaunch&&!credential)throw Error('그룹에서 사용한 계정으로 다시 연결해 주세요.');
+ myId=(credential||(await spyApp.auth().signInAnonymously()).user).uid;
  const db=spyApp.database();db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val())||0});
  relay=SpyCasual.create(db,myId,{clock:()=>Date.now()+serverOffset});
  return myId;
@@ -34,7 +53,7 @@ function accept(data){
  if(data.code!==roomCode||data.room.round!==roomData?.round||!data.room.players?.[selectedVote])selectedVote='';
  roomCode=data.code;roomData=data.room;myName=roomData.players[myId]?.name||'';
  isHost=roomData.hostId===myId;joined=true;
- const source=new URLSearchParams(location.search).get('utm_source');history.replaceState({},'', '?='+roomCode+(source?'&utm_source='+encodeURIComponent(source):''));renderPlayers();updateSettings();applyRoomState();setStatus('친선 방 연결됨');
+ roomHistory(roomCode);renderPlayers();updateSettings();applyRoomState();setStatus('친선 방 연결됨');
 }
 async function perform(action,extra={}){
  if(actionBusy)return false;actionBusy=true;++generation;
@@ -115,7 +134,7 @@ function showResult(){let d=roomData.result||{},html="";if(d.type==="disconnect"
 function newRound(){if(!isHost)return alert("호스트만 다음 라운드를 시작할 수 있어요.");startGame()}
 async function leaveRoom(){
  if(joined&&!await perform('leave'))return;
- ++generation;relay?.stop();clearInterval(pollTimer);clearInterval(timerHandle);roomData=null;joined=false;selectedVote='';show('home');history.replaceState({},'',location.pathname);
+ ++generation;relay?.stop();clearInterval(pollTimer);clearInterval(timerHandle);roomData=null;joined=false;selectedVote='';show('home');roomHistory();
 }
 async function boot(){
  const configured=!!spyApp&&typeof SpyCasual!=='undefined';
@@ -126,4 +145,27 @@ async function boot(){
  if(!configured)return;
  try{const data=await request('view',{code});accept(data);attachRoom()}catch{/* New participants enter the code/nickname to join. */}
 }
-boot();
+let bootReady=false;
+boot().finally(()=>{bootReady=true;});
+// The bridge never creates a different room or implements a different game:
+// it invokes the native create/join/leave flow and exposes only membership.
+const groupRoomCode=()=>joined&&roomData?.players&&Object.hasOwn(roomData.players,myId)&&/^[A-HJ-NP-Z2-9]{6}$/.test(roomCode)?roomCode:null;
+if(groupLaunch)window.FormwheelSpyGroup=Object.freeze({
+ ready:()=>bootReady&&!!spyApp&&typeof SpyCasual!=='undefined'&&!actionBusy,
+ getRoomCode:groupRoomCode,
+ async createRoom(){
+  const field=document.getElementById('hostName');if(!field.value.trim())field.value='그룹 방장';
+  await createRoom();if(!groupRoomCode())throw Error('Spy 방을 만들지 못했어요.');
+  return groupRoomCode();
+ },
+ async joinRoom(code){
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw Error('올바른 Spy 방 코드가 아니에요.');
+  const field=document.getElementById('joinName');if(!field.value.trim())field.value='그룹 조원';
+  document.getElementById('roomInput').value=code;
+  await joinRoom();if(groupRoomCode()!==code)throw Error('Spy 방에 참가하지 못했어요.');
+  return code;
+ },
+ async leaveRoom(){
+  await leaveRoom();if(joined)throw Error('기존 Spy 방을 나갈 수 없어요.');
+ }
+});
